@@ -12,8 +12,8 @@ All commands here run from the repository root. Use Python 3.10 or newer.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r llm-first-principles/requirements.txt
-python -m unittest discover -s llm-first-principles -p 'test_*.py'
+python -m pip install -r requirements.txt
+python -m unittest discover -s . -p 'test_*.py'
 ```
 
 Prepare names directly from the installed `names-dataset` package. No previous
@@ -21,28 +21,28 @@ run directory is needed. The preparation script deterministically reconstructs
 the original held-out names and excludes them from the larger training pool.
 
 ```bash
-python llm-first-principles/prepare_names.py
+python prepare_names.py
 ```
 
 For a quick end-to-end check, train a small model on 256 character targets:
 
 ```bash
-python llm-first-principles/train_names.py \
-  --splits llm-first-principles/names_expanded.json \
+python train_names.py \
+  --splits names_expanded.json \
   --d-model 4 --layers 1 --tokens 256 --eval-every 10 --run names_run_smoke
-python llm-first-principles/inference.py \
-  llm-first-principles/names_run_smoke/model.json --prompt mar --samples 3
+python inference.py \
+  names_run_smoke/model.json --prompt mar --samples 3
 ```
 
 The smoke run verifies the workflow; useful samples need substantially more
 training. To train the documented names ReLU configuration:
 
 ```bash
-python llm-first-principles/train_names.py \
-  --splits llm-first-principles/names_expanded.json \
+python train_names.py \
+  --splits names_expanded.json \
   --d-model 20 --d-ff 80 --layers 3 --tokens 245600 --run names_run_relu
-python llm-first-principles/inference.py \
-  llm-first-principles/names_run_relu/model.json --prompt mar --samples 5
+python inference.py \
+  names_run_relu/model.json --prompt mar --samples 5
 ```
 
 Checkpoints are generated locally and are excluded from Git; there are currently
@@ -95,9 +95,9 @@ The 20-tokens-per-parameter budget is an exploratory heuristic inspired by
 [Chinchilla](https://arxiv.org/abs/2203.15556), not a calibrated optimum for these
 tiny character models.
 
-![SwiGLU names loss curves](../docs/figures/names-swiglu.png)
+![SwiGLU names loss curves](docs/figures/names-swiglu.png)
 
-![ReLU names loss curves](../docs/figures/names-relu.png)
+![ReLU names loss curves](docs/figures/names-relu.png)
 
 ## Completed Bible experiment
 
@@ -109,13 +109,13 @@ Newline marks each verse's start and end. The vocabulary has 35 characters and
 the training corpus contains 91,434 character targets.
 
 ```bash
-python llm-first-principles/prepare_bible.py
-python llm-first-principles/train_names.py \
-  --splits llm-first-principles/bible_verses.json \
+python prepare_bible.py
+python train_names.py \
+  --splits bible_verses.json \
   --d-model 20 --d-ff 80 --layers 3 --tokens-per-parameter 20 \
   --eval-every 500 --run bible_run_relu
-python llm-first-principles/inference.py \
-  llm-first-principles/bible_run_relu/model.json --prompt 'and the ' --samples 3
+python inference.py \
+  bible_run_relu/model.json --prompt 'and the ' --samples 3
 ```
 
 | Setting | Value |
@@ -131,7 +131,7 @@ python llm-first-principles/inference.py \
 
 Samples contain learned spelling and phrases, but remain mostly incoherent.
 
-![Bible ReLU loss curves](../docs/figures/bible-relu.png)
+![Bible ReLU loss curves](docs/figures/bible-relu.png)
 
 ## Export curves
 
@@ -141,12 +141,12 @@ log token counts directly. The plotter can also reconstruct them for older runs.
 Capture terminal output as `training.log` when running the trainer:
 
 ```bash
-mkdir -p llm-first-principles/names_run_plot
-python llm-first-principles/train_names.py \
-  --splits llm-first-principles/names_expanded.json \
+mkdir -p names_run_plot
+python train_names.py \
+  --splits names_expanded.json \
   --d-model 4 --layers 1 --tokens 256 --run names_run_plot \
-  2>&1 | tee llm-first-principles/names_run_plot/training.log
-python llm-first-principles/plot_losses.py llm-first-principles/names_run_plot
+  2>&1 | tee names_run_plot/training.log
+python plot_losses.py names_run_plot
 ```
 
 The plotter writes `loss_curves.csv`, `loss_curves.png`, and `loss_curves.svg`.
@@ -154,7 +154,7 @@ The CSV includes raw per-step training loss; plots use 50-step training averages
 and validation loss. `--watch` refreshes files during a run.
 
 Recorded metrics and representative samples are versioned in
-[docs/results.json](../docs/results.json); the figures above are also versioned.
+[docs/results.json](docs/results.json); the figures above are also versioned.
 Generated datasets, checkpoints, and full run directories stay local. The
-[MIT license](../LICENSE) covers this project's code; external datasets retain
+[MIT license](LICENSE) covers this project's code; external datasets retain
 their own terms and provenance.

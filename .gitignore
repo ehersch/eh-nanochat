@@ -4,8 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 *.log
-llm-first-principles/names_run*/
-llm-first-principles/names_expanded.json
-llm-first-principles/bible_run*/
-llm-first-principles/bible_kjv.txt
-llm-first-principles/bible_verses.json
+names_run*/
+names_expanded.json
+bible_run*/
+bible_kjv.txt
+bible_verses.json
