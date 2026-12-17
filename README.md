@@ -4,6 +4,50 @@ A small language model built from scalar automatic differentiation up to causal
 attention, trained on names and short Bible verses. The core fits in [llm.py](llm.py):
 Python numbers, lists, and the chain rule.
 
+## Why I built this
+
+This project is inspired by Andrej Karpathy's work on building language models from scratch. I wanted to rebuild the core pieces from memory and understand how they fit together.
+
+I started with name generation to keep the dataset and training loop simple, then experimented with short Bible verses to see what the same model could learn from longer sequences.
+
+## Results
+
+| Experiment     | Parameters | Test perplexity |
+| -------------- | ---------- | --------------- |
+| Names (SwiGLU) | 12,280     | 8.07            |
+| Names (ReLU)   | 14,680     | 8.45            |
+| Bible (ReLU)   | 16,040     | 8.45            |
+
+Selected generated samples from the [recorded runs](docs/results.json):
+
+- **Names (SwiGLU):** **natale**, `isaby`, `mainy`
+- **Names (ReLU):** **Ethan**, **ayla**, **lea**, **cori**, `ardenia`
+- **Bible (ReLU):**
+
+  ```text
+  and sond jethom, thand nore ave, hathsh mould,
+  than dey angth wi; ar, and atw owoulh, out; akseph,
+  ```
+
+The models learn local patterns, but the Bible samples are still mostly
+incoherent. Perplexity is measured on held-out character targets; the names and
+Bible runs use different datasets and vocabularies, so their scores aren't a
+direct comparison. See [TRAINING.md](TRAINING.md) for full training commands,
+checkpoint formats, loss curves, and evaluation results.
+
+## Training curve
+
+The names ReLU model trained on **245,600 character tokens** with **14,680
+parameters**. The blue line shows 50-step average training loss; orange points
+show validation loss on held-out names.
+
+![Names ReLU training and validation loss against optimizer steps and tokens processed](docs/figures/names-relu.png)
+
+Our token-budget experiments are inspired by
+[Hoffmann et al., _Training Compute-Optimal Large Language Models_ (2022)](https://arxiv.org/abs/2203.15556).
+The approximately 20-tokens-per-parameter guideline is an exploratory heuristic
+here, not a fitted scaling law for tiny character models.
+
 ## Autograd: build a graph, then walk it backward
 
 Each operation records its parents and local derivatives. `backward()` visits the
@@ -250,25 +294,6 @@ python inference.py names_run_smoke/model.json --prompt mar --samples 3
 This short run exercises the pipeline. The documented experiments trained for
 hundreds of thousands of character targets; scalar Python training takes hours.
 Checkpoints are generated locally and excluded from Git.
-
-## Training curve
-
-The names ReLU model trained on **245,600 character tokens** with **14,680
-parameters**. The blue line shows 50-step average training loss; orange points
-show validation loss on held-out names.
-
-![Names ReLU training and validation loss against optimizer steps and tokens processed](docs/figures/names-relu.png)
-
-See [TRAINING.md](TRAINING.md) for full names and Bible training commands,
-checkpoint formats, loss curves, and final evaluation results. The completed
-names runs reached test perplexities of **8.07 (SwiGLU)** and **8.45 (ReLU)**;
-the Bible ReLU run reached **8.45**. The models learn local patterns, but the Bible
-samples are still mostly incoherent.
-
-Our token-budget experiments are inspired by
-[Hoffmann et al., _Training Compute-Optimal Large Language Models_ (2022)](https://arxiv.org/abs/2203.15556).
-The approximately 20-tokens-per-parameter guideline is an exploratory heuristic
-here, not a fitted scaling law for tiny character models.
 
 Regenerate the README figures with `python docs/draw_figures.py`.
 
