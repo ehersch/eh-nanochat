@@ -8,7 +8,7 @@ import random
 import sys
 from pathlib import Path
 
-from autograd import Linear, Module, TransformerLM, SwiGLU
+from llm import Linear, Module, TransformerLM, SwiGLU
 
 
 def load_weights(path):
@@ -57,7 +57,16 @@ if __name__ == "__main__":
     model, chars, max_seq_len = load_weights(args.path)
     random.seed(args.seed)
     available = max_seq_len - 1 - len(args.prompt.lower())
-    max_tokens = min(args.max_tokens, available) if args.max_tokens is not None else available
-    print(f"Model loaded. Generating {args.samples} samples...", file=sys.stderr, flush=True)
+    max_tokens = (
+        min(args.max_tokens, available) if args.max_tokens is not None else available
+    )
+    print(
+        f"Model loaded. Generating {args.samples} samples...",
+        file=sys.stderr,
+        flush=True,
+    )
     for _ in range(args.samples):
-        print(generate(model, chars, max_tokens, count=1, prompt=args.prompt)[0], flush=True)
+        print(
+            generate(model, chars, max_tokens, count=1, prompt=args.prompt)[0],
+            flush=True,
+        )

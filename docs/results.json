@@ -1,0 +1,137 @@
+{
+  "names_run_chinchilla": {
+    "feedforward": "swiglu",
+    "config": {
+      "d_model": 20,
+      "d_ff": 40,
+      "num_layers": 3,
+      "vocab_size": 27,
+      "max_seq_len": 13
+    },
+    "parameters": 12280,
+    "seed": 42,
+    "split_sizes": {
+      "train": 18081,
+      "validation": 99,
+      "test": 100
+    },
+    "tokens_seen": 245600,
+    "steps": 18259,
+    "best_step": 18000,
+    "best_tokens": 242116,
+    "evaluation": {
+      "train": {
+        "loss": 2.218871538397495,
+        "perplexity": 9.196946606759354,
+        "accuracy": 0.2842712842712843
+      },
+      "validation": {
+        "loss": 2.205748923384025,
+        "perplexity": 9.077047035679323,
+        "accuracy": 0.2865671641791045
+      },
+      "test": {
+        "loss": 2.088313898963574,
+        "perplexity": 8.071294666461727,
+        "accuracy": 0.32272727272727275
+      }
+    },
+    "samples": [
+      "ardenida",
+      "jawisa",
+      "stechande",
+      "ibatsana",
+      "sitk"
+    ]
+  },
+  "names_run_relu": {
+    "feedforward": "relu",
+    "config": {
+      "d_model": 20,
+      "d_ff": 80,
+      "num_layers": 3,
+      "vocab_size": 27,
+      "max_seq_len": 13
+    },
+    "parameters": 14680,
+    "seed": 42,
+    "split_sizes": {
+      "train": 18081,
+      "validation": 99,
+      "test": 100
+    },
+    "tokens_seen": 245600,
+    "steps": 18261,
+    "best_step": 18000,
+    "best_tokens": 242082,
+    "evaluation": {
+      "train": {
+        "loss": 2.2498232327952836,
+        "perplexity": 9.486058864036867,
+        "accuracy": 0.29292929292929293
+      },
+      "validation": {
+        "loss": 2.218895903692645,
+        "perplexity": 9.197170695807893,
+        "accuracy": 0.2701492537313433
+      },
+      "test": {
+        "loss": 2.133843065168437,
+        "perplexity": 8.44726791287433,
+        "accuracy": 0.2924242424242424
+      }
+    },
+    "samples": [
+      "ardenia",
+      "amdrin",
+      "cori",
+      "lesnel",
+      "aburash"
+    ]
+  },
+  "bible_run_relu": {
+    "feedforward": "relu",
+    "config": {
+      "d_model": 20,
+      "d_ff": 80,
+      "num_layers": 3,
+      "vocab_size": 35,
+      "max_seq_len": 65
+    },
+    "parameters": 16040,
+    "seed": 42,
+    "split_sizes": {
+      "train": 1704,
+      "validation": 213,
+      "test": 213
+    },
+    "tokens_seen": 320800,
+    "steps": 2988,
+    "best_step": 2988,
+    "best_tokens": 320800,
+    "evaluation": {
+      "train": {
+        "loss": 2.1259133427688734,
+        "perplexity": 8.3805483068807,
+        "accuracy": 0.3739744323602366
+      },
+      "validation": {
+        "loss": 2.1214941786120964,
+        "perplexity": 8.34359499969254,
+        "accuracy": 0.3803756362998069
+      },
+      "test": {
+        "loss": 2.134128490356422,
+        "perplexity": 8.449679320028123,
+        "accuracy": 0.37781057383453426
+      }
+    },
+    "samples": [
+      "and sond jethom, thand nore ave, hathsh mould,",
+      "than dey angth wi; ar, and atw owoulh, out; akseph,",
+      "the eshyay beby i anghuste ara san; ame and akiip s dongciledgh.",
+      "thean wis, athit y shand ghbas: sond beby mi,",
+      "the whew my fron thig sed ken shill soont am us pese ratur."
+    ]
+  }
+}
