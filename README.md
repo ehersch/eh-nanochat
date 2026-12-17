@@ -251,6 +251,14 @@ This short run exercises the pipeline. The documented experiments trained for
 hundreds of thousands of character targets; scalar Python training takes hours.
 Checkpoints are generated locally and excluded from Git.
 
+## Training curve
+
+The names ReLU model trained on **245,600 character tokens** with **14,680
+parameters**. The blue line shows 50-step average training loss; orange points
+show validation loss on held-out names.
+
+![Names ReLU training and validation loss against optimizer steps and tokens processed](docs/figures/names-relu.png)
+
 See [TRAINING.md](TRAINING.md) for full names and Bible training commands,
 checkpoint formats, loss curves, and final evaluation results. The completed
 names runs reached test perplexities of **8.07 (SwiGLU)** and **8.45 (ReLU)**;
