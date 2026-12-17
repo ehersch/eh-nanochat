@@ -6,3 +6,6 @@ __pycache__/
 *.log
 llm-first-principles/names_run*/
 llm-first-principles/names_expanded.json
+llm-first-principles/bible_run*/
+llm-first-principles/bible_kjv.txt
+llm-first-principles/bible_verses.json

@@ -14,7 +14,6 @@ os.environ.setdefault('XDG_CACHE_HOME', '/tmp/eh-nanochat-cache')
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from autograd import TransformerLM
 
 
 def token_counts(run):
@@ -22,7 +21,10 @@ def token_counts(run):
     plan = json.loads((run / 'plan.json').read_text())
     names = json.loads((run / 'splits.json').read_text())['train']
     random.seed(42)
-    TransformerLM(plan['d_model'], plan['d_ff'], plan['num_layers'], 27, 13)
+    # Replay initialization's random draws without depending on the current architecture.
+    norm_weights = (2 * plan['num_layers'] + 1) * plan['d_model']
+    for _ in range(plan['parameters'] - norm_weights):
+        random.gauss(0, 1)
     random.shuffle(names)
     counts = [0]
     index = total = 0
@@ -43,6 +45,7 @@ def export(run, counts):
     log = (run / 'training.log').read_text()
     source = run / 'results.json' if (run / 'results.json').exists() else run / 'progress.json'
     data = json.loads(source.read_text()) if source.exists() else {}
+    counts = data.get('tokens') or counts  # Newer runs log tokens seen per step.
     rows = []
     for i, loss in enumerate(data.get('losses', []), 1):
         rows.append(dict(series='train', step=i, tokens_seen=counts[i], loss=loss))
@@ -76,7 +79,7 @@ def export(run, counts):
         ax.set(xlabel=label, ylabel='Cross-entropy (nats / character)')
         ax.grid(alpha=.2)
         ax.legend()
-    fig.suptitle('Names LM: training and validation loss')
+    fig.suptitle(f'{run.name}: training and validation loss')
     fig.savefig(run / 'loss_curves.png', dpi=180)
     fig.savefig(run / 'loss_curves.svg')
     plt.close(fig)
@@ -88,7 +91,8 @@ if __name__ == '__main__':
     parser.add_argument('run', type=Path)
     parser.add_argument('--watch', action='store_true')
     args = parser.parse_args()
-    counts = token_counts(args.run)
+    # Older runs need the sampler replay; newer ones log per-step token counts.
+    counts = token_counts(args.run) if (args.run / 'plan.json').exists() else None
     previous = None
     while True:
         files = [args.run / name for name in ['training.log', 'progress.json', 'results.json']]

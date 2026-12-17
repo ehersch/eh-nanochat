@@ -2,7 +2,7 @@ import math
 import random
 import unittest
 
-from autograd import (Node, Linear, RMSNorm, TransformerLM, matmul, matmul_T,
+from autograd import (Node, Linear, RMSNorm, FeedForward, TransformerLM, matmul, matmul_T,
                       AdamW, cross_entropy, gradient_clipping, learning_rate_schedule, train)
 
 
@@ -25,6 +25,14 @@ class NodeTests(unittest.TestCase):
                 operation(x).backward()
                 self.assertAlmostEqual(x.grad, expected)
                 self.assertEqual(x.data, 3)
+
+    def test_relu(self):
+        for value in [-2, 0, 3]:
+            x = Node(value)
+            y = x.relu()
+            y.backward()
+            self.assertEqual(y.data, max(0, value))
+            self.assertEqual(x.grad, float(value > 0))
 
     def test_composite_gradient_matches_finite_difference(self):
         def f(x, y):
@@ -112,6 +120,12 @@ class MatrixTests(unittest.TestCase):
 
 
 class TransformerTests(unittest.TestCase):
+    def test_feedforward_ratio(self):
+        layer = FeedForward(3)
+        self.assertEqual(len(layer.W1.weights), 12)
+        self.assertEqual(len(layer.W2.weights), 3)
+        self.assertEqual(len(layer.W2.weights[0]), 12)
+
     def test_rmsnorm_values_and_gradient(self):
         norm = RMSNorm(2)
         x = Node(3)
@@ -129,7 +143,7 @@ class TransformerTests(unittest.TestCase):
         output = model([0, 1, 2])
         self.assertEqual([len(row) for row in output], [5, 5, 5])
         params = model.parameters()
-        self.assertEqual(len(params), 70)
+        self.assertEqual(len(params), 62)
         self.assertEqual(len(params), len(set(params)))
         self.assertTrue(all(not p.children for p in params))
         loss = sum(v * v for row in output for v in row)
@@ -140,7 +154,7 @@ class TransformerTests(unittest.TestCase):
         groups += [block.attn_norm.weights, block.ff_norm.weights]
         groups += [layer.parameters() for layer in
                    [block.attn.q_proj, block.attn.k_proj, block.attn.v_proj,
-                    block.ff.W1, block.ff.W2, block.ff.W3, model.final_proj]]
+                    block.ff.W1, block.ff.W2, model.final_proj]]
         for group in groups:
             self.assertTrue(any(abs(p.grad) > 1e-12 for p in group))
         parameter = block.ff.W1.weights[0][0]

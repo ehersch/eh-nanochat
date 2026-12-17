@@ -56,6 +56,9 @@ class Node:
     def log(self):
         return Node(math.log(self.data), ((self, 1 / self.data),), _op="log")
 
+    def relu(self):
+        return Node(max(0, self.data), ((self, float(self.data > 0)),), _op="relu")
+
     def sigmoid(self):
         e = math.exp(-abs(self.data))
         value = 1 / (1 + e) if self.data >= 0 else e / (1 + e)
@@ -155,9 +158,9 @@ class Attention(Module):
 
         result = []
         for i, query in enumerate(q):
-            scores = [_dot(query, key) * scale for key in k[:i + 1]]
+            scores = [_dot(query, key) * scale for key in k[: i + 1]]
             weights = softmax([scores])
-            result.append(matmul(weights, v[:i + 1])[0])
+            result.append(matmul(weights, v[: i + 1])[0])
         return result
 
 
@@ -190,13 +193,24 @@ class SwiGLU(Module):
         return self.W2(hidden)
 
 
+class FeedForward(Module):
+    def __init__(self, d_model, d_ff=None):
+        d_ff = 4 * d_model if d_ff is None else d_ff
+        self.W1 = Linear(d_model, d_ff)
+        self.W2 = Linear(d_ff, d_model)
+
+    def forward(self, x):
+        hidden = [[value.relu() for value in row] for row in self.W1(x)]
+        return self.W2(hidden)
+
+
 class AttentionBlock(Module):
     # pre-norm
     def __init__(self, d_model, d_ff):
         self.attn_norm = RMSNorm(d_model)
         self.attn = Attention(d_model)
         self.ff_norm = RMSNorm(d_model)
-        self.ff = SwiGLU(d_model, d_ff)
+        self.ff = FeedForward(d_model, d_ff)
 
     def forward(self, x):
         x = add(x, self.attn(self.attn_norm(x)))
